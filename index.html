@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Шпиль Пепла — карточный роглайк</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700;800&family=Alegreya+SC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1a1c;--bone:#ece3cd;--ink:#2a2318;--gold:#dba843;--atk:#b5493f;--skl:#3d7ea6;--pow:#8c63b3;--hp:#cf5a52;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(ellipse at 50% 120%,#2a4a47,var(--bg) 62%) fixed;color:var(--bone);font:17px/1.25 Alegreya,Georgia,serif;min-height:100dvh;overflow-x:hidden}
+#app{max-width:1100px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding:10px}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{background:var(--gold);color:#241b08;border:0;padding:10px 22px;border-radius:6px;font-weight:800;font-size:1.05rem}
+.btn:hover:not(:disabled){filter:brightness(1.12)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.g{background:transparent;color:var(--bone);border:1px solid #ece3cd66}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:6px 4px 10px;border-bottom:1px solid #ece3cd22;flex-wrap:wrap}
+.top b{color:var(--gold)}
+.top .btn{padding:5px 14px;font-size:.95rem}
+h1{font-family:'Alegreya SC',serif;font-size:clamp(2.6rem,9vw,5.2rem);line-height:1;letter-spacing:.02em}
+h2{font-family:'Alegreya SC',serif;font-size:2rem}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}
+.center p{max-width:46ch;opacity:.85}
+.row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.row .card{width:clamp(110px,28vw,150px);height:clamp(165px,42vw,215px)}
+.row button.card:hover{transform:translateY(-8px)}
+.path{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.path i{width:30px;height:30px;border-radius:50%;border:2px solid #ece3cd44;display:grid;place-items:center;font-style:normal;font-size:.8rem}
+.path i.d{background:#ece3cd33}
+.path i.c{border-color:var(--gold);background:var(--gold);color:#241b08;font-weight:800}
+.node{background:#17292b;border:2px solid #ece3cd44;border-radius:12px;padding:18px 22px;width:min(220px,80vw);display:flex;flex-direction:column;gap:6px;align-items:center}
+.node:hover{border-color:var(--gold);background:#1d3638}
+.node s{text-decoration:none;font-size:2.6rem}
+.node small{opacity:.7}
+.field{flex:1;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:14px 0;min-height:240px;flex-wrap:wrap}
+.side{display:flex;gap:12px;align-items:flex-end;justify-content:center;flex-wrap:wrap}
+.ent{position:relative;text-align:center;padding:6px;border-radius:10px;width:112px}
+.ent .sp{font-size:clamp(3rem,10vw,4.8rem);line-height:1.1;display:block}
+.ent.tg{outline:2px dashed var(--gold);cursor:pointer;background:#dba84322}
+.bar{height:14px;background:#0007;border-radius:7px;overflow:hidden;position:relative;margin:4px 0}
+.bar i{display:block;height:100%;background:var(--hp);transition:width .3s}
+.bar span{position:absolute;inset:0;font-size:.72rem;line-height:14px;font-weight:700}
+.int{font-weight:800;background:#0008;border-radius:12px;padding:1px 9px;display:inline-block;margin-bottom:2px;min-height:24px}
+.st{font-size:.85rem;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:20px}
+.fl{position:absolute;left:50%;top:30px;font-weight:800;font-size:1.7rem;animation:fl 1s forwards;pointer-events:none;text-shadow:0 2px 4px #000;white-space:nowrap}
+@keyframes fl{from{transform:translate(-50%,0)}to{transform:translate(-50%,-60px);opacity:0}}
+.hit{animation:hit .3s}
+@keyframes hit{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.ctl{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;padding:6px 0;opacity:.95}
+.orb{background:var(--gold);color:#241b08;font-weight:800;border-radius:30px;padding:6px 16px;font-size:1.2rem}
+.hand{display:flex;justify-content:center;gap:6px;padding:12px 0 6px;flex-wrap:wrap;min-height:190px}
+.card{width:clamp(92px,15vw,128px);height:clamp(138px,22vw,184px);background:var(--bone);color:var(--ink);border-radius:9px;border:0;display:flex;flex-direction:column;text-align:center;overflow:hidden;box-shadow:0 4px 10px #0008;position:relative;transition:transform .15s}
+.hand .card:hover:not(:disabled){transform:translateY(-14px)}
+.card.sel{transform:translateY(-24px);box-shadow:0 0 0 3px var(--gold),0 8px 16px #000a}
+.card:disabled{filter:grayscale(.7) brightness(.75);cursor:not-allowed}
+.card .h{padding:6px 6px 6px 28px;font-weight:800;font-size:.88rem;color:#fff;text-align:left}
+.card.a .h{background:var(--atk)}.card.s .h{background:var(--skl)}.card.p .h{background:var(--pow)}
+.card .c{position:absolute;left:4px;top:4px;width:23px;height:23px;border-radius:50%;background:var(--gold);color:#241b08;font-weight:800;display:grid;place-items:center;font-size:.9rem;box-shadow:0 0 0 2px #241b08}
+.card .d{padding:8px 7px;font-size:.84rem;flex:1;display:flex;align-items:center;justify-content:center;font-weight:700}
+.card .tp{font-size:.66rem;opacity:.55;padding-bottom:5px}
+.card.up .h{box-shadow:inset 0 -3px 0 var(--gold)}
+.modal{position:fixed;inset:0;background:#000d;overflow:auto;padding:18px;z-index:5;display:flex;flex-direction:column;gap:16px;align-items:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[R(0,a.length-1)];
+const sh=a=>{for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const app=document.getElementById('app');
+
+/* ---------- данные ---------- */
+const C={
+strike:{n:'Удар',t:'a',c:1,fx:[['dmg',6]],u:{fx:[['dmg',9]]}},
+defend:{n:'Защита',t:'s',c:1,fx:[['blk',5]],u:{fx:[['blk',8]]}},
+bash:{n:'Сокрушение',t:'a',c:2,fx:[['dmg',8],['vul',2]],u:{fx:[['dmg',10],['vul',3]]}},
+cleave:{n:'Рассечение',t:'a',c:1,fx:[['dmgall',6]],u:{fx:[['dmgall',9]]}},
+pommel:{n:'Рукоять',t:'a',c:1,fx:[['dmg',8],['draw',1]],u:{fx:[['dmg',10],['draw',2]]}},
+twin:{n:'Двойной удар',t:'a',c:1,fx:[['dmg',5],['dmg',5]],u:{fx:[['dmg',7],['dmg',7]]}},
+trip:{n:'Подножка',t:'a',c:1,fx:[['dmg',4],['weak',2]],u:{fx:[['dmg',6],['weak',3]]}},
+heavy:{n:'Тяжёлый удар',t:'a',c:2,fx:[['dmg',16]],u:{fx:[['dmg',22]]}},
+whirl:{n:'Вихрь',t:'a',c:2,fx:[['dmgall',10]],u:{fx:[['dmgall',14]]}},
+iron:{n:'Железная кожа',t:'s',c:1,fx:[['blk',8]],u:{fx:[['blk',11]]}},
+roll:{n:'Перекат',t:'s',c:1,fx:[['blk',6],['draw',1]],u:{fx:[['blk',9],['draw',1]]}},
+bulwark:{n:'Бастион',t:'s',c:2,fx:[['blk',17]],u:{fx:[['blk',23]]}},
+pact:{n:'Кровавый пакт',t:'s',c:0,fx:[['hurt',3],['eng',2]],u:{fx:[['hurt',2],['eng',2]]}},
+surge:{n:'Прилив сил',t:'s',c:0,fx:[['draw',2]],x:1,u:{fx:[['draw',3]]}},
+poison:{n:'Яд',t:'s',c:1,fx:[['psn',6]],u:{fx:[['psn',9]]}},
+cloud:{n:'Ядовитое облако',t:'s',c:2,fx:[['psnall',5]],u:{fx:[['psnall',8]]}},
+rage:{n:'Ярость',t:'p',c:1,fx:[['str',2]],u:{fx:[['str',3]]}},
+plated:{n:'Закалка',t:'p',c:1,fx:[['plate',3]],u:{fx:[['plate',4]]}}
+};
+const T={dmg:v=>`Урон ${v}.`,dmgall:v=>`Урон ${v} всем.`,blk:v=>`Блок ${v}.`,vul:v=>`Уязвимость ${v}.`,weak:v=>`Слабость ${v}.`,str:v=>`Сила +${v}.`,draw:v=>`Возьмите ${v}.`,eng:v=>`+${v} энергии.`,hurt:v=>`Потеряйте ${v} ЗДР.`,psn:v=>`Яд ${v}.`,psnall:v=>`Яд ${v} всем.`,plate:v=>`Конец хода: +${v} блока.`};
+const SI={str:['💪','Сила'],weak:['🥀','Слабость'],vul:['💢','Уязвимость'],psn:['☠️','Яд'],plate:['🧱','Закалка']};
+const RL={amulet:{n:'Железный амулет',e:'🪬',d:'6 блока в начале боя.'},pearl:{n:'Жемчужина',e:'🦪',d:'Берите на 1 карту больше.'},ring:{n:'Кольцо крови',e:'💍',d:'+6 ЗДР после боя.'},fang:{n:'Клык',e:'🦷',d:'+1 сила в каждом бою.'}};
+const E={
+slime:{n:'Слизень',e:'🟢',hp:[22,26],m:[{a:7},{a:5,w:1},{b:8}]},
+rat:{n:'Крыса',e:'🐀',hp:[12,16],m:[{a:4,h:2},{a:6},{a:3,w:1}]},
+shroom:{n:'Гриб',e:'🍄',hp:[28,32],m:[{v:2},{a:8},{a:8}]},
+cultist:{n:'Культист',e:'🧙',hp:[34,40],m:[{s:2},{a:6},{a:6},{a:8}]},
+beetle:{n:'Жук',e:'🪲',hp:[40,46],m:[{b:10},{a:9},{a:5,h:2}]},
+knight:{n:'Рыцарь Пепла',e:'🤺',hp:[78,78],m:[{a:14},{b:14,s:2},{a:8,h:2}]},
+shaman:{n:'Шаман Бездны',e:'🔮',hp:[64,64],m:[{w:2,v:1},{a:10},{a:7,h:2},{b:10,s:2}]},
+king:{n:'Король Шпиля',e:'👑',hp:[150,150],m:[{s:2,b:12},{a:12},{a:7,h:3},{a:18},{w:1,v:1,a:6}]}
+};
+const G=[[['slime'],['rat','rat'],['shroom']],[['cultist'],['slime','rat'],['beetle'],['rat','rat','rat']],[['beetle','shroom'],['cultist','slime'],['cultist','cultist']]];
+const EL=[['knight'],['shaman']];
+const NODE={fight:['⚔️','Бой','Обычные враги'],elite:['💀','Элита','Сильный враг, награда — реликвия'],rest:['🔥','Костёр','Лечение или улучшение карты'],boss:['👑','Король Шпиля','Последний бой']};
+
+/* ---------- состояние ---------- */
+let S={scr:'menu'},P,B,uid=0;
+const spec=c=>c.up?{...C[c.k],...C[c.k].u}:C[c.k];
+const desc=s=>s.fx.map(([k,v])=>T[k](v)).join(' ')+(s.x?' Истощение.':'');
+const stH=st=>Object.entries(st).filter(([k,v])=>v>0).map(([k,v])=>`<span title="${SI[k][1]}">${SI[k][0]}${v}</span>`).join('');
+const needT=s=>s.fx.some(f=>['dmg','vul','weak','psn'].includes(f[0]));
+function dm(v,a,t){let d=v+(a.st.str||0);if(a.st.weak>0)d*=.75;if(t.st.vul>0)d*=1.5;return Math.floor(d)}
+
+function newGame(){
+  P={hp:80,mhp:80,st:{},blk:0,did:'p',relics:[],deck:[...Array(5).fill('strike'),...Array(4).fill('defend'),'bash'].map(k=>({k,up:0}))};
+  S={scr:'map',f:1,modal:0};S.opts=genOpts(1);render();
+}
+function genOpts(f){
+  if(f===10)return['boss'];
+  if(f===9)return['rest','fight','elite'];
+  if(f<3)return Array(R(2,3)).fill('fight');
+  const pool=['fight','fight','fight','rest'];if(f>=4)pool.push('elite');
+  const o=['fight'];for(let i=R(1,2);i>0;i--)o.push(pick(pool));return sh(o);
+}
+function nextF(){S.f++;S.opts=genOpts(S.f);S.modal=0;S.scr='map';render()}
+function go(i){
+  const t=S.opts[i];
+  if(t==='rest'){S.scr='rest';return render()}
+  const tier=S.f<=3?0:S.f<=6?1:2;
+  battle(t==='boss'?['king']:t==='elite'?pick(EL):pick(G[tier]),t);
+}
+
+/* ---------- бой ---------- */
+function mk(k){const d=E[k],hp=R(d.hp[0],d.hp[1]),id=++uid;return{...d,k,id,did:'e'+id,hp,mhp:hp,blk:0,st:{},mi:0}}
+function battle(keys,type){
+  P.st={};P.blk=0;if(P.relics.includes('fang'))P.st.str=1;
+  B={en:keys.map(mk),draw:sh(P.deck.slice()),hand:[],disc:[],exh:[],fl:[],hit:[],sel:null,lock:0,energy:3,type};
+  S.scr='bat';startTurn(1);
+}
+function startTurn(first){
+  P.blk=first&&P.relics.includes('amulet')?6:0;
+  B.energy=3;B.sel=null;draw(5+(P.relics.includes('pearl')?1:0));B.lock=0;render();
+}
+function draw(n){for(;n>0;n--){if(!B.draw.length){if(!B.disc.length)return;B.draw=sh(B.disc);B.disc=[]}B.hand.push(B.draw.pop())}}
+const fl=(id,t,c)=>B.fl.push({id,t,c});
+function hurt(t,n){const a=Math.min(t.blk,n);t.blk-=a;n-=a;t.hp-=n;B.hit.push(t.did);fl(t.did,n>0?'-'+n:'🛡️',n>0?'#ff8a80':'#9fd3ee')}
+function chk(){
+  if(P.hp<=0){P.hp=0;S.scr='lose';render();return true}
+  B.en=B.en.filter(e=>e.hp>0);
+  if(!B.en.length){win();return true}
+  return false;
+}
+function play(i){
+  if(B.lock)return;const s=spec(B.hand[i]);if(s.c>B.energy)return;
+  if(needT(s)&&B.en.length>1){B.sel=B.sel===i?null:i;return render()}
+  use(i,B.en[0]);
+}
+function tgt(id){if(B.sel==null||B.lock)return;use(B.sel,B.en.find(e=>e.id===id))}
+function use(i,e){
+  const c=B.hand[i],s=spec(c);B.energy-=s.c;B.hand.splice(i,1);B.sel=null;
+  for(const[k,v]of s.fx){
+    if(k==='dmg')hurt(e,dm(v,P,e));
+    else if(k==='dmgall')B.en.forEach(x=>hurt(x,dm(v,P,x)));
+    else if(k==='blk'){P.blk+=v;fl('p','+'+v+'🛡️','#9fd3ee')}
+    else if(k==='vul'||k==='weak'||k==='psn')e.st[k]=(e.st[k]||0)+v;
+    else if(k==='psnall')B.en.forEach(x=>x.st.psn=(x.st.psn||0)+v);
+    else if(k==='str'||k==='plate')P.st[k]=(P.st[k]||0)+v;
+    else if(k==='draw')draw(v);
+    else if(k==='eng')B.energy+=v;
+    else if(k==='hurt'){P.hp-=v;B.hit.push('p');fl('p','-'+v,'#ff8a80')}
+  }
+  if(s.t!=='p')(s.x?B.exh:B.disc).push(c);
+  if(!chk())render();
+}
+function endTurn(){
+  if(B.lock)return;B.lock=1;B.sel=null;
+  B.disc.push(...B.hand);B.hand=[];
+  P.blk+=P.st.plate||0;
+  ['weak','vul'].forEach(k=>{if(P.st[k]>0)P.st[k]--});
+  render();
+  const live=B.en.slice();let i=0;
+  const step=()=>{
+    if(i>=live.length){
+      B.en.forEach(e=>['weak','vul'].forEach(k=>{if(e.st[k]>0)e.st[k]--}));
+      return startTurn();
+    }
+    const e=live[i++];if(e.hp<=0)return step();
+    e.blk=0;
+    if(e.st.psn>0){e.hp-=e.st.psn;B.hit.push(e.did);fl(e.did,'☠️'+e.st.psn,'#9be37a');e.st.psn--;if(chk())return;if(e.hp<=0){render();return setTimeout(step,450)}}
+    const m=e.m[e.mi%e.m.length];e.mi++;
+    if(m.a)for(let h=0;h<(m.h||1);h++)hurt(P,dm(m.a,e,P));
+    if(m.b)e.blk+=m.b;
+    if(m.s)e.st.str=(e.st.str||0)+m.s;
+    if(m.w)P.st.weak=(P.st.weak||0)+m.w;
+    if(m.v)P.st.vul=(P.st.vul||0)+m.v;
+    if(P.hp<=0)return chk();
+    render();setTimeout(step,650);
+  };
+  setTimeout(step,450);
+}
+function intent(e){
+  const m=e.m[e.mi%e.m.length];let s='';
+  if(m.a)s+=`⚔️${dm(m.a,e,P)}${(m.h||1)>1?'×'+m.h:''} `;
+  if(m.b)s+='🛡️ ';if(m.s)s+='💪 ';if(m.w||m.v)s+='🥀 ';
+  return s;
+}
+function win(){
+  P.relics.filter(r=>r==='ring').forEach(()=>P.hp=Math.min(P.mhp,P.hp+6));
+  if(B.type==='boss'){S.scr='vic';return render()}
+  const keys=Object.keys(C).filter(k=>k!=='strike'&&k!=='defend');
+  S.rew={cards:sh(keys).slice(0,3)};
+  if(B.type==='elite'){const r=sh(Object.keys(RL).filter(k=>!P.relics.includes(k)))[0];if(r){P.relics.push(r);S.rew.relic=r}}
+  S.scr='rew';render();
+}
+function take(k){P.deck.push({k,up:0});nextF()}
+function rest(){P.hp=Math.min(P.mhp,P.hp+Math.ceil(P.mhp*.3));nextF()}
+function upgr(i){P.deck[i].up=1;nextF()}
+
+/* ---------- отрисовка ---------- */
+function cardH(c,at='',cls='',dis=0){
+  const s=spec(c);
+  return `<button class="card ${s.t} ${c.up?'up':''} ${cls}" ${at} ${dis?'disabled':''}><div class="c">${s.c}</div><div class="h">${s.n}${c.up?'+':''}</div><div class="d">${desc(s)}</div><div class="tp">${{a:'Атака',s:'Навык',p:'Сила'}[s.t]}</div></button>`;
+}
+function top(){
+  const rl=P.relics.map(r=>`<span title="${RL[r].n}: ${RL[r].d}">${RL[r].e}</span>`).join(' ');
+  return `<div class="top"><span>❤️ <b>${P.hp}/${P.mhp}</b></span><span>Этаж <b>${S.f}</b> из 10</span><span>${rl}</span><button class="btn g" onclick="S.modal=1;render()">Колода (${P.deck.length})</button></div>`;
+}
+const V={
+menu:()=>`<div class="center"><h1>Шпиль Пепла</h1><p>Поднимитесь на десять этажей, собирая колоду из карт, реликвий и улучшений. На вершине ждёт Король.</p><button class="btn" onclick="newGame()">Начать восхождение</button></div>`,
+map:()=>`<div class="center"><div class="path">${Array.from({length:10},(_,i)=>`<i class="${i+1<S.f?'d':i+1===S.f?'c':''}">${i===9?'👑':i+1}</i>`).join('')}</div><h2>Куда дальше?</h2><div class="row">${S.opts.map((t,i)=>`<button class="node" onclick="go(${i})"><s>${NODE[t][0]}</s><b>${NODE[t][1]}</b><small>${NODE[t][2]}</small></button>`).join('')}</div></div>`,
+rew:()=>`<div class="center"><h2>Победа!</h2>${S.rew.relic?`<p>Найдена реликвия: ${RL[S.rew.relic].e} <b>${RL[S.rew.relic].n}</b>. ${RL[S.rew.relic].d}</p>`:''}<p>Выберите карту для колоды.</p><div class="row">${S.rew.cards.map(k=>cardH({k,up:0},`onclick="take('${k}')"`)).join('')}</div><button class="btn g" onclick="nextF()">Пропустить</button></div>`,
+rest:()=>`<div class="center"><h2>Костёр</h2><p>Отдохните или заточите одну из карт.</p><div class="row"><button class="btn" onclick="rest()">Отдохнуть (+${Math.ceil(P.mhp*.3)} ЗДР)</button><button class="btn" onclick="S.scr='upg';render()">Улучшить карту</button></div></div>`,
+upg:()=>`<div class="center"><h2>Выберите карту</h2><div class="row">${P.deck.map((c,i)=>c.up?'':cardH({k:c.k,up:1},`onclick="upgr(${i})"`)).join('')}</div><button class="btn g" onclick="S.scr='rest';render()">Назад</button></div>`,
+vic:()=>`<div class="center"><h1>Король пал</h1><p>Вы покорили Шпиль, оставшись с ${P.hp} ЗДР и колодой из ${P.deck.length} карт.</p><button class="btn" onclick="newGame()">Сыграть снова</button></div>`,
+lose:()=>`<div class="center"><h1>Вы пали</h1><p>Путь оборвался на этаже ${S.f}. Колода была из ${P.deck.length} карт.</p><button class="btn" onclick="newGame()">Попробовать снова</button></div>`,
+bat:()=>{
+  const en=B.en.map(e=>`<div class="ent ${B.sel!=null?'tg':''}" id="${e.did}" ${B.sel!=null?`onclick="tgt(${e.id})" tabindex="0"`:''}><div class="int">${intent(e)}</div><span class="sp">${e.e}</span><div class="bar"><i style="width:${e.hp/e.mhp*100}%"></i><span>${e.hp}/${e.mhp}</span></div><div class="st">${e.blk?'🛡️'+e.blk:''}${stH(e.st)}</div><div>${e.n}</div></div>`).join('');
+  const hand=B.hand.map((c,i)=>cardH(c,`onclick="play(${i})"`,B.sel===i?'sel':'',spec(c).c>B.energy||B.lock)).join('');
+  return `<div class="field"><div class="side"><div class="ent" id="p"><span class="sp">🧝</span><div class="bar"><i style="width:${P.hp/P.mhp*100}%"></i><span>${P.hp}/${P.mhp}</span></div><div class="st">${P.blk?'🛡️'+P.blk:''}${stH(P.st)}</div><div>Вы</div></div></div><div class="side">${en}</div></div>
+  <div class="ctl"><span class="orb">⚡ ${B.energy}/3</span><span>Добор: ${B.draw.length}</span><span>Сброс: ${B.disc.length}</span><span>${B.sel!=null?'Выберите цель':''}</span><button class="btn" onclick="endTurn()" ${B.lock?'disabled':''}>Конец хода</button></div>
+  <div class="hand">${hand}</div>`;
+}
+};
+function modal(){
+  const o={a:0,s:1,p:2};
+  return `<div class="modal"><h2>Ваша колода</h2><div class="row">${P.deck.slice().sort((x,y)=>o[spec(x).t]-o[spec(y).t]).map(c=>cardH(c)).join('')}</div><button class="btn" onclick="S.modal=0;render()">Закрыть</button></div>`;
+}
+function render(){
+  app.innerHTML=(S.scr==='menu'?'':top())+V[S.scr]()+(S.modal?modal():'');
+  if(S.scr==='bat'&&B){
+    B.fl.forEach(f=>{const el=document.getElementById(f.id);if(el){const s=document.createElement('span');s.className='fl';s.style.color=f.c;s.textContent=f.t;el.appendChild(s)}});
+    B.hit.forEach(id=>{const el=document.getElementById(id);el&&el.classList.add('hit')});
+    B.fl=[];B.hit=[];
+  }
+}
+render();
+</script>
+</body>
+</html>
